@@ -7,7 +7,8 @@ backend Flask local rodando no Termux do próprio aparelho.
 ## Setup
 
 ### 1. Backend (Termux)
-    pkg install python ffmpeg git -y
+    pkg upgrade -y
+    pkg install python ffmpeg git nodejs -y
     git clone https://github.com/captacaod2g-prog/baixar-musica
     cd baixar-musica
     pip install -r requirements.txt

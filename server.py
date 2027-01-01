@@ -80,6 +80,8 @@ def download():
             'quiet': True,
             'no_warnings': True,
             'noplaylist': True,
+            'no_color': True,
+            'js_runtimes': {'deno': {}, 'node': {}},
         }
 
         try:
