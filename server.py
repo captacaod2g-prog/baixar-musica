@@ -99,9 +99,12 @@ def download():
 
         try:
             with yt_dlp.YoutubeDL(opts) as ydl:
-                ydl.extract_info(resolve_url(url), download=True)
+                info = ydl.extract_info(resolve_url(url), download=True)
         except yt_dlp.utils.DownloadError as e:
             return jsonify({'error': f'Falha ao baixar: {str(e)[:200]}'}), 400
+
+        if info and 'entries' in info and not list(info['entries']):
+            return jsonify({'error': 'A busca não encontrou nenhuma faixa.'}), 404
 
         final = None
         for f in os.listdir(tmp):
@@ -114,7 +117,7 @@ def download():
                     final = os.path.join(tmp, f)
                     break
         if not final:
-            return jsonify({'error': 'Conversão falhou (ffmpeg).'}), 500
+            return jsonify({'error': f'Nenhum áudio gerado. Arquivos: {os.listdir(tmp) or "nenhum"}'}), 500
 
         filename = os.path.basename(final)
 
