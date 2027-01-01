@@ -7,6 +7,7 @@ import os
 import io
 import shutil
 import tempfile
+from urllib.parse import urlparse, parse_qs
 from flask import Flask, request, jsonify, send_file, send_from_directory
 from flask_cors import CORS
 import yt_dlp
@@ -22,6 +23,18 @@ CORS(app, expose_headers=['Content-Disposition'])
 
 ALLOWED_FORMATS = {'mp3', 'm4a', 'flac', 'opus', 'wav'}
 DEFAULT_QUALITY = '192'
+
+
+def resolve_url(url):
+    """Link de busca do SoundCloud vira o primeiro resultado da busca."""
+    u = urlparse(url)
+    host = (u.hostname or '').lower()
+    if host in ('soundcloud.com', 'www.soundcloud.com', 'm.soundcloud.com') \
+            and u.path.rstrip('/') in ('/search', '/search/sounds'):
+        query = parse_qs(u.query).get('q', [''])[0].strip()
+        if query:
+            return 'scsearch1:' + query
+    return url
 
 
 @app.route('/', methods=['GET'])
@@ -86,7 +99,7 @@ def download():
 
         try:
             with yt_dlp.YoutubeDL(opts) as ydl:
-                ydl.extract_info(url, download=True)
+                ydl.extract_info(resolve_url(url), download=True)
         except yt_dlp.utils.DownloadError as e:
             return jsonify({'error': f'Falha ao baixar: {str(e)[:200]}'}), 400
 
